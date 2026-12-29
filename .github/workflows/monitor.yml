@@ -1,0 +1,33 @@
+name: Music Platform Exposure Monitor
+
+on:
+  schedule:
+    - cron: '0 3 * * *'   # 매일 12:00 KST
+    - cron: '0 9 * * *'   # 매일 18:00 KST
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run monitor script
+        env:
+          SPREADSHEET_URL: ${{ secrets.SPREADSHEET_URL }}
+          GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
+        run: python monitor.py
